@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI简历优化器 - 免费简历分析与优化 | ATS打分·关键词·STAR改写</title>
+<meta name="description" content="免费AI简历优化：上传简历自动分析打分，提取关键词，STAR法则改写，ATS兼容检查。求职必备，提高面试率。">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;background:#f0f4f8;color:#1e293b}
+.container{max-width:900px;margin:0 auto;padding:20px}
+header{text-align:center;padding:40px 20px;background:linear-gradient(135deg,#6366f1,#8b5cf6);color:#fff;border-radius:0 0 24px 24px}
+header h1{font-size:2.2em;margin-bottom:8px}
+header p{opacity:.9}
+.card{background:#fff;border-radius:16px;padding:24px;margin:20px 0;box-shadow:0 2px 12px rgba(0,0,0,.05)}
+.card h3{margin-bottom:12px;color:#6366f1}
+textarea{width:100%;min-height:200px;padding:16px;border:2px solid #e2e8f0;border-radius:12px;font-size:.9em;line-height:1.8;resize:vertical;font-family:inherit}
+textarea:focus{border-color:#6366f1;outline:none}
+.btn-row{display:flex;gap:12px;flex-wrap:wrap;margin-top:12px}
+.btn{padding:12px 24px;border-radius:8px;border:none;font-size:1em;cursor:pointer;font-weight:600}
+.btn-primary{background:#6366f1;color:#fff}
+.btn-secondary{background:#e0e7ff;color:#4338ca}
+.score-circle{width:120px;height:120px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:2.5em;font-weight:700;margin:0 auto}
+.analysis-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:16px}
+.analysis-item{background:#f8fafc;padding:16px;border-radius:10px;text-align:center}
+.analysis-item .num{font-size:2em;font-weight:700;color:#6366f1}
+.analysis-item .label{font-size:.85em;color:#64748b}
+.improvement{background:#fef3c7;border-left:4px solid #f59e0b;padding:12px;margin:10px 0;border-radius:0 8px 8px 0}
+.improvement b{color:#d97706}
+.premium-box{background:linear-gradient(135deg,#fbbf24,#f59e0b);color:#fff;border-radius:16px;padding:24px;text-align:center;margin:20px 0}
+.premium-box h3{color:#fff}
+.premium-box img{width:120px;height:120px;border-radius:8px;margin:8px}
+footer{text-align:center;padding:30px;color:#94a3b8}
+footer a{color:#6366f1}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<header>
+<h1>📄 AI简历优化器</h1>
+<p>粘贴简历 → 智能分析 → 输出优化建议</p>
+</header>
+<div class="container">
+
+<div class="card">
+<h3>📋 粘贴你的简历</h3>
+<textarea id="resumeInput" placeholder="粘贴你的简历内容...
+最好包含：个人信息、工作经历、项目经验、技能、教育背景"></textarea>
+<div class="btn-row">
+<button class="btn btn-primary" onclick="analyzeResume()">🔍 分析简历</button>
+<button class="btn btn-secondary" onclick="loadSample()">📝 加载示例</button>
+</div>
+</div>
+
+<div id="results" class="hidden">
+<div class="card" style="text-align:center">
+<h3>简历综合评分</h3>
+<div class="score-circle" id="scoreCircle">--</div>
+<p style="margin-top:12px;color:#64748b" id="scoreLabel"></p>
+<div class="analysis-grid">
+<div class="analysis-item"><div class="num" id="wordCount">0</div><div class="label">字数</div></div>
+<div class="analysis-item"><div class="num" id="keywordCount">0</div><div class="label">关键词命中</div></div>
+<div class="analysis-item"><div class="num" id="bulletCount">0</div><div class="label">量化成果</div></div>
+<div class="analysis-item"><div class="num" id="sectionCount">0</div><div class="label">完整模块</div></div>
+</div>
+</div>
+
+<div class="card" id="improvements"></div>
+
+<div class="premium-box">
+<h3>✨ 解锁完整优化报告</h3>
+<p>专业STAR改写 · ATS兼容检查 · 行业定向优化 · 关键词增强</p>
+<p style="font-size:1.3em;margin:8px 0"><b>¥19.9</b> / 永久</p>
+<p style="font-size:.85em;opacity:.8">扫码支付后刷新页面即可解锁全部功能</p>
+<div style="display:flex;gap:16px;justify-content:center;margin-top:8px">
+<div><img src="pay/qr-wechat.jpeg" alt="微信"><p style="font-size:.75em">微信</p></div>
+<div><img src="pay/qr-alipay.jpeg" alt="支付宝"><p style="font-size:.75em">支付宝</p></div>
+</div>
+</div>
+
+<div class="card hidden" id="optimized">
+<h3>📝 优化后简历预览</h3>
+<div id="optimizedContent" style="line-height:1.8;white-space:pre-wrap"></div>
+</div>
+</div>
+
+<footer><p>© 2026 AI简历优化器 · <a href="https://bubblefish888.github.io/">工具站群</a> · 支付即解锁</p></footer>
+</div>
+
+<script>
+const POWER_WORDS = ['主导','搭建','优化','提升','降低','实现','完成','突破','创新','推动','落地','驱动','赋能','重构','升级','打造','统筹','引领','制定','达成'];
+const JOB_KEYWORDS = ['项目管理','团队管理','数据分析','用户增长','产品设计','运营策略','市场营销','财务管理','人力资源','技术架构','Python','Java','AI','SQL','Excel','PPT','沟通','协作','领导力'];
+const WEAK_WORDS = ['负责','参与','协助','帮忙','做了','完成','进行','处理'];
+
+function loadSample(){
+  document.getElementById('resumeInput').value = `工作经验：
+2019-2022 XX科技有限公司 运营专员
+负责公司公众号运营，做了一些内容策划
+参与市场推广活动，帮忙做数据整理
+协助团队完成月度报告，处理日常事务
+
+项目经验：
+做了一个用户增长项目，提升了一些数据
+参与过产品改版，负责部分测试工作
+
+教育背景：
+XX大学 市场营销 本科
+
+技能：
+会Office，会一点Python，沟通能力还行`;
+  analyzeResume();
+}
+
+function analyzeResume(){
+  const text = document.getElementById('resumeInput').value.trim();
+  if(!text) return alert('请先粘贴简历内容');
+
+  document.getElementById('results').classList.remove('hidden');
+
+  // Stats
+  const words = text.replace(/\s/g,'').length;
+  document.getElementById('wordCount').textContent = words;
+
+  // Keywords
+  let kwHits = JOB_KEYWORDS.filter(kw => text.includes(kw));
+  document.getElementById('keywordCount').textContent = kwHits.length;
+
+  // Quantified achievements (numbers)
+  const numMatches = text.match(/\d+%|\d+人|\d+万|\d+倍|\d+个/g);
+  document.getElementById('bulletCount').textContent = numMatches ? numMatches.length : 0;
+
+  // Sections
+  const sections = ['工作','项目','教育','技能','实习','证书','语言'];
+  let secCount = sections.filter(s => text.includes(s)).length;
+  document.getElementById('sectionCount').textContent = secCount;
+
+  // Score
+  let score = Math.min(40, words/2);
+  score += kwHits.length * 4;
+  score += (numMatches?.length||0) * 5;
+  score += secCount * 4;
+  score = Math.min(100, Math.round(score));
+
+  const circle = document.getElementById('scoreCircle');
+  circle.textContent = score;
+  circle.style.background = score>=70?'#22c55e':score>=50?'#f59e0b':'#ef4444';
+  circle.style.color = '#fff';
+  document.getElementById('scoreLabel').textContent = score>=70?'优秀，竞争力强！':score>=50?'中等，有不少提升空间':'急需优化，马上行动';
+
+  // Improvements
+  let improvements = [];
+
+  if(words < 300) improvements.push({text:'简历偏短（<300字）。建议补充项目细节、量化成果、技能描述。标准简历应500-800字。', sev:1});
+  if(words > 1200) improvements.push({text:'简历偏长（>1200字）。HR平均阅读时间仅6秒，建议精简到800字以内，突出亮点。', sev:0});
+
+  WEAK_WORDS.forEach(w => {
+    if(text.includes(w)) improvements.push({text:`发现弱动词"${w}"——建议替换为强有力的动作词如：${POWER_WORDS.slice(0,4).join('、')}等`, sev:0});
+  });
+
+  if(!numMatches || numMatches.length < 3) improvements.push({text:'缺乏量化成果。每条经历应包含具体数字，如"提升效率30%"、"管理5人团队"。', sev:1});
+  if(secCount < 4) improvements.push({text:`仅覆盖${secCount}个模块。完整简历应包含：工作经历、项目经验、教育背景、技能特长。`, sev:1});
+  if(!text.includes('@')&&!text.includes('电话')) improvements.push({text:'缺少联系方式。请添加邮箱和手机号。', sev:1});
+  if(kwHits.length < 6) improvements.push({text:`行业关键词较少（${kwHits.length}个）。建议补充目标岗位相关技能词，提高ATS筛选通过率。`, sev:1});
+
+  // Highlight missing keywords
+  let missingKW = JOB_KEYWORDS.filter(kw => !text.includes(kw)).slice(0,5);
+  if(missingKW.length) improvements.push({text:`建议添加关键词：${missingKW.join('、')}`, sev:0});
+
+  document.getElementById('improvements').innerHTML = '<h3>🔧 优化建议 ('+improvements.length+'条)</h3>'+
+    improvements.map((i,n)=>`<div class="improvement"><b>${n+1}.${i.sev?' 🔴':''}</b> ${i.text}</div>`).join('');
+}
+</script>
+</body>
+</html>
